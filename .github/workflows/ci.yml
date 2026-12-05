@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  self-test:
+    name: Live Self-Test against VoxellInc/forge-mcp
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout action
+        uses: actions/checkout@v4
+
+      - name: Run docs-truth-action against VoxellInc/forge-mcp
+        id: truth
+        uses: ./
+        with:
+          url: 'https://github.com/VoxellInc/forge-mcp'
+          min-score: '50'
+
+      - name: Verify action outputs
+        shell: bash
+        env:
+          OUT_GRADE: ${{ steps.truth.outputs.grade }}
+          OUT_OVERALL: ${{ steps.truth.outputs.overall-score }}
+          OUT_RAG: ${{ steps.truth.outputs.rag-score }}
+          OUT_GEO: ${{ steps.truth.outputs.geo-score }}
+          OUT_CONTRADICTIONS: ${{ steps.truth.outputs.contradiction-count }}
+          OUT_BADGE: ${{ steps.truth.outputs.badge-markdown }}
+          OUT_REPORT: ${{ steps.truth.outputs.report-url }}
+        run: |
+          set -euo pipefail
+          echo "grade=${OUT_GRADE}"
+          echo "overall-score=${OUT_OVERALL}"
+          echo "rag-score=${OUT_RAG}"
+          echo "geo-score=${OUT_GEO}"
+          echo "contradiction-count=${OUT_CONTRADICTIONS}"
+          echo "badge-markdown=${OUT_BADGE}"
+          echo "report-url=${OUT_REPORT}"
+          test -n "${OUT_GRADE}"
+          test -n "${OUT_BADGE}"
+          test -n "${OUT_REPORT}"
+          [[ "${OUT_OVERALL}" =~ ^[0-9]+$ ]] && (( OUT_OVERALL >= 50 ))
+          [[ "${OUT_BADGE}" == *"https://api.voxell.ai/badge/"* ]]

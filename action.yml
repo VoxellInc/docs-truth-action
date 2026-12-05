@@ -1,0 +1,66 @@
+name: 'AI Docs Truth Gate by Voxell'
+description: 'Automated documentation contradiction and GEO readiness gate for CI, with live README truth badges.'
+author: 'Voxell, Inc.'
+
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  url:
+    description: 'Public documentation URL or site domain to audit (optional; defaults to https://github.com/<owner>/<repo>).'
+    required: false
+    default: ''
+  paths:
+    description: 'Glob or space-separated markdown files in the repo (up to 10 docs keyless, or full corpus when forge-api-key is set).'
+    required: false
+    default: ''
+  forge-api-key:
+    description: 'Optional FORGE_API_KEY for full-repository contradiction and VQS gating (> 10 docs, private repos, CI hard gates) via forge-cli.'
+    required: false
+    default: ''
+  fail-on-contradictions:
+    description: 'Fail CI when contradiction_count > 0 (true or false; default false for frictionless onboarding).'
+    required: false
+    default: 'false'
+  min-score:
+    description: 'Minimum overall score 0 to 100 required to pass CI (default 0).'
+    required: false
+    default: '0'
+
+outputs:
+  grade:
+    description: 'Letter grade (A+, A, B, C, D, or F).'
+    value: ${{ steps.audit.outputs.grade }}
+  overall-score:
+    description: 'Composite overall documentation readiness score (0 to 100).'
+    value: ${{ steps.audit.outputs.overall-score }}
+  rag-score:
+    description: 'RAG vector quality and retrieval readiness score (0 to 100).'
+    value: ${{ steps.audit.outputs.rag-score }}
+  geo-score:
+    description: 'Generative Engine Optimization (GEO) citation readiness score (0 to 100).'
+    value: ${{ steps.audit.outputs.geo-score }}
+  contradiction-count:
+    description: 'Count of cross-document factual or numeric contradictions detected.'
+    value: ${{ steps.audit.outputs.contradiction-count }}
+  badge-markdown:
+    description: 'Live AI Docs Truth SVG badge Markdown snippet for READMEs.'
+    value: ${{ steps.audit.outputs.badge-markdown }}
+  report-url:
+    description: 'Public report card or claim URL on voxell.ai.'
+    value: ${{ steps.audit.outputs.report-url }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: audit
+      name: Run AI Docs Truth Audit
+      shell: bash
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_FORGE_API_KEY: ${{ inputs.forge-api-key }}
+        INPUT_FAIL_ON_CONTRADICTIONS: ${{ inputs.fail-on-contradictions }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+      run: "${{ github.action_path }}/entrypoint.sh"
