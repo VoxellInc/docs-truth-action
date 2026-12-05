@@ -7,4 +7,4 @@
 - [README.md](https://github.com/VoxellInc/docs-truth-action/blob/main/README.md): 5-line GitHub Actions workflow quickstart, keyless vs full-repo `FORGE_API_KEY` comparison, inputs, and outputs (`0` to `100` scoring scale).
 - [action.yml](https://github.com/VoxellInc/docs-truth-action/blob/main/action.yml): Composite action manifest (`url`, `paths`, `forge-api-key`, `fail-on-contradictions`, `min-score`).
 - [Live Audit Scanner](https://voxell.ai/audit/): Public AI Docs Truth report cards and instant domain scanner.
-- [Voxell Forge Pricing](https://voxell.ai/pricing/): Free keyless mode (`<= 10` docs) and Precision `$20/mo` full-repository CI gating.
+- [Voxell Forge Pricing](https://voxell.ai/pricing/): Free keyless mode (`<= 10` docs) and paid Precision / Team full-repository CI gating.

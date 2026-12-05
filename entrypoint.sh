@@ -358,7 +358,7 @@ SUMMARY_TMP="$(mktemp)"
 
   if [[ -z "${INPUT_FORGE_API_KEY:-}" ]] && (( REPO_MD_COUNT > 10 )); then
     echo ""
-    echo "> **Full-Repo Gate (${REPO_MD_COUNT} Markdown files detected):** Keyless mode samples public pages (up to 10 docs). Add \`forge-api-key: \${{ secrets.FORGE_API_KEY }}\` (Precision \`\$20/mo\` at [voxell.ai/pricing](https://voxell.ai/pricing/)) to gate all \`${REPO_MD_COUNT}\` docs on every PR."
+    echo "> **Full-Repo Gate (${REPO_MD_COUNT} Markdown files detected):** Keyless mode samples public pages (up to 10 docs). Add \`forge-api-key: \${{ secrets.FORGE_API_KEY }}\` (see plans at [voxell.ai/pricing](https://voxell.ai/pricing/)) to gate all \`${REPO_MD_COUNT}\` docs on every PR."
   fi
 } > "${SUMMARY_TMP}"
 

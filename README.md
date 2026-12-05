@@ -52,7 +52,7 @@ Every workflow run writes a full report card and copy-pasteable badge snippet to
 | **Private Repositories** | Public URLs and up to `10` inline files | Supported across private repositories |
 | **Contradiction & GEO Gate** | Cross-page contradiction count and `0` to `100` score | Bitemporal SCD-safe contradiction gate and VQS score |
 | **Live SVG README Badge** | Included | Included |
-| **Plan** | `$0` free | Precision `$20/mo` at [voxell.ai/pricing](https://voxell.ai/pricing/) |
+| **Plan** | Free keyless tier | Paid Precision / Team plan at [voxell.ai/pricing](https://voxell.ai/pricing/) |
 
 ## Inputs
 
