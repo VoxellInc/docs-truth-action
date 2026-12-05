@@ -1,6 +1,6 @@
 # AI Docs Truth Gate (`VoxellInc/docs-truth-action`)
 
-[![AI Docs Truth](https://api.voxell.ai/badge/github.com/voxellinc/forge-mcp.svg)](https://voxell.ai/audit/github.com/voxellinc/forge-mcp/)
+[![AI Docs Truth](https://api.voxell.ai/badge/github.com/voxellinc/docs-truth-action.svg)](https://voxell.ai/audit/?target=github.com%2Fvoxellinc%2Fdocs-truth-action)
 
 Automated CI gate for cross-document factual contradictions, RAG chunk readiness, and Generative Engine Optimization (GEO) citation density. Runs keyless out of the box and mints a live SVG truth badge for your `README.md`.
 
