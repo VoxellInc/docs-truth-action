@@ -1,8 +1,9 @@
 # AI Docs Truth Gate (`VoxellInc/docs-truth-action`)
 
 [![AI Docs Truth](https://api.voxell.ai/badge/github.com/voxellinc/docs-truth-action.svg)](https://voxell.ai/audit/?target=github.com%2Fvoxellinc%2Fdocs-truth-action)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-ai.voxell%2Fforge-0d6b4a)](https://github.com/VoxellInc/forge-mcp)
 
-Automated CI gate for cross-document factual contradictions, RAG chunk readiness, and Generative Engine Optimization (GEO) citation density. Runs keyless out of the box and mints a live SVG truth badge for your `README.md`.
+Automated CI gate for cross-document factual contradictions, RAG chunk readiness, and Generative Engine Optimization (GEO) citation density. Runs keyless out of the box and mints a live SVG truth badge for your `README.md` backed by [Voxell Forge](https://voxell.ai/forge/) and the [108-Domain AI Documentation Truth Leaderboard](https://voxell.ai/audit/).
 
 ## 5-Line Quickstart
 
@@ -43,6 +44,17 @@ Every workflow run writes a full report card and copy-pasteable badge snippet to
 [![AI Docs Truth](https://api.voxell.ai/badge/github.com/owner/repo.svg)](https://voxell.ai/audit/?target=github.com%2Fowner%2Frepo)
 ```
 
+## Interactive MCP & Autonomous Agent Provisioning (`ZeroClick`)
+
+Run the same keyless X-Ray contradiction audits interactively from **OpenAI Codex CLI**, **Claude Code**, **Cursor**, or **Google Antigravity** over Streamable HTTP MCP (`https://api.voxell.ai/mcp/try`):
+
+```bash
+codex mcp add voxell-forge --url https://api.voxell.ai/mcp/try
+claude mcp add --transport http voxell-forge https://api.voxell.ai/mcp/try
+```
+
+Autonomous CI and documentation agents can self-provision `FORGE_API_KEY` credentials for full-repo mode (`Free` `$0` or `Builder` `$49/mo`) without human OAuth via [https://agents.voxell.ai/llms.txt](https://agents.voxell.ai/llms.txt) and [https://agents.voxell.ai/manifest.json](https://agents.voxell.ai/manifest.json) (`ZC-Agent-Authorization: Bearer <fk_key>` on `402` purchase challenges).
+
 ## Keyless Mode vs Full-Repo `FORGE_API_KEY` Mode
 
 | Capability | Keyless Mode (Default) | Full-Repo Mode (`FORGE_API_KEY`) |
@@ -52,7 +64,7 @@ Every workflow run writes a full report card and copy-pasteable badge snippet to
 | **Private Repositories** | Public URLs and up to `10` inline files | Supported across private repositories |
 | **Contradiction & GEO Gate** | Cross-page contradiction count and `0` to `100` score | Bitemporal SCD-safe contradiction gate and VQS score |
 | **Live SVG README Badge** | Included | Included |
-| **Plan** | Free keyless tier | Paid Precision / Team plan at [voxell.ai/pricing](https://voxell.ai/pricing/) |
+| **Plan** | Free keyless tier | Free (`$0`) or Builder (`$49/mo`) via [voxell.ai/pricing](https://voxell.ai/pricing/) or [agents.voxell.ai](https://agents.voxell.ai/llms.txt) |
 
 ## Inputs
 
@@ -74,8 +86,15 @@ Every workflow run writes a full report card and copy-pasteable badge snippet to
 | `geo-score` | Generative Engine Optimization (GEO) citation readiness score (`0` to `100`). |
 | `contradiction-count` | Number of cross-document factual or numeric contradictions detected. |
 | `badge-markdown` | Markdown snippet for the live AI Docs Truth SVG badge. |
-| `report-url` | Public report card URL on `voxell.ai/audit/`. |
+| `report-url` | Public report card URL on [voxell.ai/audit/](https://voxell.ai/audit/). |
 
-## License
+## Related References & Companion Security CI Gate
 
-MIT License. Copyright (c) 2026 Voxell, Inc.
+- **AI Documentation Truth Audit & Leaderboard:** [https://voxell.ai/audit/](https://voxell.ai/audit/)
+- **RAG Contradiction Benchmark & Study:** [https://voxell.ai/compare/rag-contradiction-detection-benchmark/](https://voxell.ai/compare/rag-contradiction-detection-benchmark/) and [Ingot-8B-R3 Architecture Notes](https://voxell.ai/engineering/ingot_poured/)
+- **Embedding & Vector Optimization Guides:** [https://voxell.ai/optimize/](https://voxell.ai/optimize/) | [Error Reference](https://voxell.ai/errors/) | [Forge Recipes](https://voxell.ai/forge/recipes/) | [Atlas Public Spaces](https://voxell.ai/atlas/)
+- **Companion Vulnerability & VEX CI Gate:** Pair `docs-truth-action` with [`VoxellInc/vciy-action`](https://github.com/VoxellInc/vciy-action) powered by [Vesper Sovereign AI](https://vciy.com/vesper), [Vulnerability Decision Records](https://vciy.com/vdr), and [agents.vciy.com](https://agents.vciy.com/manifest.json).
+
+## Citation & License
+
+Cite via [`CITATION.cff`](CITATION.cff). MIT License. Copyright (c) 2026 Voxell, Inc.

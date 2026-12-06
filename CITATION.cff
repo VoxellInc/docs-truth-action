@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "Voxell AI Docs Truth Gate (VoxellInc/docs-truth-action)"
+message: "If you use docs-truth-action in CI pipelines or documentation quality evaluations, please cite it using this metadata."
+type: software
+version: "1.0.0"
+date-released: "2026-12-06"
+license: MIT
+url: "https://voxell.ai/audit/"
+repository-code: "https://github.com/VoxellInc/docs-truth-action"
+authors:
+  - family-names: "Corners"
+    given-names: "Jonathan"
+    affiliation: "Voxell, Inc."
+  - name: "Voxell, Inc."
+    website: "https://voxell.ai"
+keywords:
+  - "GitHub Actions"
+  - "Contradiction Detection"
+  - "Generative Engine Optimization"
+  - "Retrieval-Augmented Generation"
+  - "Model Context Protocol"
+  - "Voxell Forge"
