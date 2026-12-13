@@ -66,7 +66,7 @@ Autonomous CI and documentation agents can self-provision `FORGE_API_KEY` creden
 | **Private Repositories** | Public URLs and up to `10` inline files | Supported across private repositories |
 | **Contradiction & GEO Gate** | Cross-page contradiction count and `0` to `100` score | Bitemporal SCD-safe contradiction gate and VQS score |
 | **Live SVG README Badge** | Included | Included |
-| **Plan** | Free keyless tier | Free (`$0`) or Builder (`$49/mo`) via [voxell.ai/pricing](https://voxell.ai/pricing/) or [agents.voxell.ai](https://agents.voxell.ai/llms.txt) |
+| **Plan** | Free keyless tier | Free (`$0`) or Builder (`$19/mo` annual, `$24/mo` monthly) via [voxell.ai/pricing](https://voxell.ai/pricing/) or [agents.voxell.ai](https://agents.voxell.ai/llms.txt) |
 
 ## Inputs
 
