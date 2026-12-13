@@ -2,6 +2,8 @@
 
 [![AI Docs Truth](https://api.voxell.ai/badge/github.com/voxellinc/docs-truth-action.svg)](https://voxell.ai/audit/?target=github.com%2Fvoxellinc%2Fdocs-truth-action)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-ai.voxell%2Fforge-0d6b4a)](https://github.com/VoxellInc/forge-mcp)
+[![OpenVEX Verified](https://app.vciy.com/badge/openvex.svg)](https://vciy.com/verify)
+[![Live CISA KEV](https://app.vciy.com/badge/kev.svg)](https://vciy.com/kev)
 
 Automated CI gate for cross-document factual contradictions, RAG chunk readiness, and Generative Engine Optimization (GEO) citation density. Runs keyless out of the box and mints a live SVG truth badge for your `README.md` backed by [Voxell Forge](https://voxell.ai/forge/) and the [108-Domain AI Documentation Truth Leaderboard](https://voxell.ai/audit/).
 
@@ -94,6 +96,7 @@ Autonomous CI and documentation agents can self-provision `FORGE_API_KEY` creden
 - **RAG Contradiction Benchmark & Study:** [https://voxell.ai/compare/rag-contradiction-detection-benchmark/](https://voxell.ai/compare/rag-contradiction-detection-benchmark/) and [Ingot-8B-R3 Architecture Notes](https://voxell.ai/engineering/ingot_poured/)
 - **Embedding & Vector Optimization Guides:** [https://voxell.ai/optimize/](https://voxell.ai/optimize/) | [Error Reference](https://voxell.ai/errors/) | [Forge Recipes](https://voxell.ai/forge/recipes/) | [Atlas Public Spaces](https://voxell.ai/atlas/)
 - **Companion Vulnerability & VEX CI Gate:** Pair `docs-truth-action` with [`VoxellInc/vciy-action`](https://github.com/VoxellInc/vciy-action) powered by [Vesper Sovereign AI](https://vciy.com/vesper), [Vulnerability Decision Records](https://vciy.com/vdr), and [agents.vciy.com](https://agents.vciy.com/manifest.json).
+- **Frontier Empirical Leaderboards & Receipt Verifier:** [Voxell Contradiction & MCP Leaderboard](https://voxell.ai/leaderboard/) | [VCIY CVE, KEV & OpenVEX Safety Leaderboard](https://vciy.com/leaderboard) | [Client-Side OpenVEX & SHA-256 Verifier](https://vciy.com/verify)
 
 ## Citation & License
 
