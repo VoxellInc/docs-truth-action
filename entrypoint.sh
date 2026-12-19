@@ -281,10 +281,6 @@ else
           GRADE="$(compute_letter_grade "${OVERALL_SCORE}" "${CONTRADICTION_COUNT}")"
           DOC_COUNT="${ADDED}"
           FINDINGS_JSON="$(jq -c '(.free_findings // [])[:8]' <<<"${XRAY_BODY}")"
-          CLAIM_URL_CAND="$(jq -r '.claim_url // empty' <<<"${XRAY_BODY}")"
-          if [[ -z "${TARGET_KEY}" && -n "${CLAIM_URL_CAND}" ]]; then
-            REPORT_URL="${CLAIM_URL_CAND}"
-          fi
         fi
       elif [[ "${PUB_OK}" != "true" ]]; then
         ERR_MSG="$(jq -r '.error // empty' <<<"${XRAY_BODY}" 2>/dev/null || true)"
@@ -305,24 +301,17 @@ if [[ -z "${TARGET_KEY}" ]]; then
   TARGET_KEY="$(printf '%s' "${TARGET_KEY}" | tr '[:upper:]' '[:lower:]')"
 fi
 
+TARGET_KEY="${TARGET_KEY#/}"
+TARGET_KEY="${TARGET_KEY%/}"
+
 if [[ -z "${BADGE_SVG_URL}" ]]; then
   BADGE_SVG_URL="${API_BASE}/badge/${TARGET_KEY}.svg"
 fi
 
-# Prefer canonical /audit/<slug>/ page when pre-rendered (HTTP 200), otherwise live ?target= report card.
-if [[ -z "${REPORT_URL}" ]]; then
-  CANONICAL_CAND="${WEB_BASE}/audit/${TARGET_KEY}/"
-  CANON_STATUS="$(curl -sSI --max-time 8 -o /dev/null -w '%{http_code}' "${CANONICAL_CAND}" 2>/dev/null || echo "000")"
-  if [[ "${CANON_STATUS}" == "200" ]]; then
-    REPORT_URL="${CANONICAL_CAND}"
-  else
-    ENC_KEY="$(urlencode "${TARGET_KEY}")"
-    REPORT_URL="${WEB_BASE}/audit/?target=${ENC_KEY}"
-  fi
-fi
-
+REPORT_URL="${WEB_BASE}/audit/${TARGET_KEY}/"
 BADGE_MARKDOWN="[![AI Docs Truth](${BADGE_SVG_URL})](${REPORT_URL})"
 
+RAW_SUMMARY_TMP="$(mktemp)"
 SUMMARY_TMP="$(mktemp)"
 {
   echo "## AI Docs Truth Report (${TARGET_KEY})"
@@ -337,7 +326,7 @@ SUMMARY_TMP="$(mktemp)"
   echo "| **GEO Citation Readiness** | \`${GEO_SCORE}/100\` |"
   echo "| **Contradictions** | \`${CONTRADICTION_COUNT}\` |"
   echo "| **Documents Audited** | \`${DOC_COUNT}\` (${AUDIT_MODE}) |"
-  echo "| **Live Report Card** | [Open Report](${REPORT_URL}) |"
+  echo "| **Live Report Card** | [${REPORT_URL}](${REPORT_URL}) |"
   echo ""
 
   FINDINGS_LEN="$(jq -r 'length' <<<"${FINDINGS_JSON}")"
@@ -358,15 +347,56 @@ SUMMARY_TMP="$(mktemp)"
 
   if [[ -z "${INPUT_FORGE_API_KEY:-}" ]] && (( REPO_MD_COUNT > 10 )); then
     echo ""
-    echo "> **Full-Repo Gate (${REPO_MD_COUNT} Markdown files detected):** Keyless mode samples public pages (up to 10 docs). Add \`forge-api-key: \${{ secrets.FORGE_API_KEY }}\` (see plans at [voxell.ai/pricing](https://voxell.ai/pricing/)) to gate all \`${REPO_MD_COUNT}\` docs on every PR."
+    echo "> **Full-Repo Gate (${REPO_MD_COUNT} Markdown files detected):** Keyless mode samples public pages (up to 10 docs). Add \`forge-api-key: \${{ secrets.FORGE_API_KEY }}\` (\`\$0\` Free, \`\$10\` PAYG Wallet / \`2,000\` cited answers, \`\$24/mo\` Builder, \`\$129/mo\` Team at [voxell.ai/pricing](https://voxell.ai/pricing/)) to gate all \`${REPO_MD_COUNT}\` docs on every PR."
   fi
-} > "${SUMMARY_TMP}"
+
+  echo ""
+  echo "---"
+  echo "**Connect Verified Docs via Zero-Key HTTP MCP:** Wire Claude Code, Codex, or Cursor to \`${API_BASE}/mcp\` - try the [Live MCP Demo](${WEB_BASE}/mcp/#mcp-live-demo)."
+  echo "**Benchmarks & Receipts:** Inspect retrieval benchmarks, contradiction proofs, and public Spaces at [${WEB_BASE}/retrieval/](${WEB_BASE}/retrieval/) and [${REPORT_URL}](${REPORT_URL})."
+} > "${RAW_SUMMARY_TMP}"
+
+python3 -c 'import pathlib, sys; p = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2]); out.write_text(p.read_text(encoding="utf-8").replace(chr(8212), " - ").replace(chr(8211), "-"), encoding="utf-8")' "${RAW_SUMMARY_TMP}" "${SUMMARY_TMP}"
+rm -f "${RAW_SUMMARY_TMP}"
+
+SUMMARY_CONTENT="$(cat "${SUMMARY_TMP}")"
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
   cat "${SUMMARY_TMP}" >> "${GITHUB_STEP_SUMMARY}"
 fi
 cat "${SUMMARY_TMP}"
 rm -f "${SUMMARY_TMP}"
+
+POST_PR_COMMENT="$(printf '%s' "${INPUT_POST_PR_COMMENT:-false}" | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+GH_TOKEN="${INPUT_GITHUB_TOKEN:-${GITHUB_TOKEN:-}}"
+if [[ "${POST_PR_COMMENT}" == "true" && -n "${GH_TOKEN}" && -n "${GITHUB_REPOSITORY:-}" && -n "${GITHUB_EVENT_PATH:-}" && -f "${GITHUB_EVENT_PATH}" ]]; then
+  PR_NUM="$(jq -r '.pull_request.number // empty' "${GITHUB_EVENT_PATH}" 2>/dev/null || true)"
+  if [[ -n "${PR_NUM}" ]]; then
+    GH_API="${GITHUB_API_URL:-https://api.github.com}"
+    MARKER="<!-- voxell-docs-truth-comment -->"
+    COMMENTS_JSON="$(curl -sS --max-time 15 "${GH_API%/}/repos/${GITHUB_REPOSITORY}/issues/${PR_NUM}/comments?per_page=100" \
+      -H "Accept: application/vnd.github+json" \
+      -H "Authorization: Bearer ${GH_TOKEN}" \
+      -H "X-GitHub-Api-Version: 2022-11-28" 2>/dev/null || echo "[]")"
+    EXISTING_ID="$(jq -r --arg m "${MARKER}" '[.[]? | select((.body // "") | contains($m)) | .id][0] // empty' <<<"${COMMENTS_JSON}" 2>/dev/null || true)"
+    COMMENT_PAYLOAD="$(jq -n --arg body "${MARKER}"$'\n'"${SUMMARY_CONTENT}" '{body: $body}')"
+    if [[ -n "${EXISTING_ID}" ]]; then
+      curl -sS --max-time 15 -X PATCH "${GH_API%/}/repos/${GITHUB_REPOSITORY}/issues/comments/${EXISTING_ID}" \
+        -H "Accept: application/vnd.github+json" \
+        -H "Authorization: Bearer ${GH_TOKEN}" \
+        -H "Content-Type: application/json" \
+        -H "X-GitHub-Api-Version: 2022-11-28" \
+        -d "${COMMENT_PAYLOAD}" >/dev/null 2>&1 || echo "::warning::Unable to update PR comment."
+    else
+      curl -sS --max-time 15 -X POST "${GH_API%/}/repos/${GITHUB_REPOSITORY}/issues/${PR_NUM}/comments" \
+        -H "Accept: application/vnd.github+json" \
+        -H "Authorization: Bearer ${GH_TOKEN}" \
+        -H "Content-Type: application/json" \
+        -H "X-GitHub-Api-Version: 2022-11-28" \
+        -d "${COMMENT_PAYLOAD}" >/dev/null 2>&1 || echo "::warning::Unable to create PR comment."
+    fi
+  fi
+fi
 
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
   {
@@ -377,6 +407,9 @@ if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     echo "contradiction-count=${CONTRADICTION_COUNT}"
     echo "badge-markdown=${BADGE_MARKDOWN}"
     echo "report-url=${REPORT_URL}"
+    echo "summary-markdown<<VOXELL_EOF"
+    echo "${SUMMARY_CONTENT}"
+    echo "VOXELL_EOF"
   } >> "${GITHUB_OUTPUT}"
 fi
 
